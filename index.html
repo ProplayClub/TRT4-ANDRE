@@ -150,7 +150,7 @@
   <section class="surface" id="calendarView">
    <div class="panelhead"><h2>CRONOGRAMA</h2></div>
    <div id="calendarMonth" class="month"></div>
-   <div class="calendar-foot"><span><strong id="studyDayCount">34</strong> dias de estudo</span><span><strong>5</strong> simulados gerais</span><span><strong>10</strong> dias de simulados finais</span><span class="pending-legend"><strong id="pendingMonthCount">0</strong> dias com pendências</span></div>
+   <div class="calendar-foot"><span><strong id="studyDayCount">38</strong> dias de estudo</span><span><strong>5</strong> simulados gerais</span><span><strong>6</strong> dias de simulados finais</span><span class="pending-legend"><strong id="pendingMonthCount">0</strong> dias com pendências</span></div>
   </section>
   <section class="surface hidden" id="dayView"><div class="content">
    <button id="backMonth" class="back" type="button">← VOLTAR AO MÊS</button>
@@ -281,7 +281,7 @@ function parseStudyTime(value){const v=String(value).trim().toLowerCase().replac
 const recordedStudyDate=date=>STUDY.has(date)||['2026-12-02','2026-12-30'].includes(date);
 const hasSimContent=date=>['general','final'].includes(dayType(date));
 function fillDays(a,b,set){for(let d=new Date(a+'T12:00:00Z'),end=new Date(b+'T12:00:00Z');d<=end;d.setUTCDate(d.getUTCDate()+1))set.add(d.toISOString().slice(0,10))}
-[['2026-12-03','2026-12-05'],['2026-12-07','2026-12-12'],['2026-12-14','2026-12-19'],['2026-12-21','2026-12-23'],['2026-12-28','2026-12-29'],['2027-01-04','2027-01-09'],['2027-01-11','2027-01-16'],['2027-01-18','2027-01-19']].forEach(([a,b])=>fillDays(a,b,STUDY));fillDays('2027-01-20','2027-01-23',FINAL);fillDays('2027-01-25','2027-01-30',FINAL);
+[['2026-12-03','2026-12-05'],['2026-12-07','2026-12-12'],['2026-12-14','2026-12-19'],['2026-12-21','2026-12-23'],['2026-12-28','2026-12-29'],['2027-01-04','2027-01-09'],['2027-01-11','2027-01-16'],['2027-01-18','2027-01-23']].forEach(([a,b])=>fillDays(a,b,STUDY));fillDays('2027-01-25','2027-01-30',FINAL);
 const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+'T12:00:00Z'));
 const datePt=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
 const fmt=n=>Number(n||0).toLocaleString('pt-BR');
@@ -353,8 +353,8 @@ function metrics(){
   $('planningProgressCards').innerHTML=cards.map(([name,val,detail])=>`<div class="plan-kpi"><span>${name}</span><strong>${val}</strong><small>${detail}</small></div>`).join('');
   $('planningProgressFill').style.width=Math.min(100,progress)+'%';$('planningProgress').setAttribute('aria-valuenow',String(Math.min(100,Math.round(progress))));
   $('planningProgressNote').textContent=`${pct(progress)} da meta de horas de estudo ativo registrada. Este indicador usa as horas dos dias concluídos antes de descontos globais, exclui redação e não mede a cobertura dos tópicos.`;
-  const fullFinal=['2027-01-20','2027-01-23','2027-01-27'].filter(d=>FINAL.has(d)).length;
-  const facts=[['Tópicos do edital',String(planningSubjects.reduce((a,s)=>a+s.topics,0))],['Dias de estudo ativo',String(STUDY.size)],['Capacidade de referência',formatStudyMinutes(calendarMinutes)],['Carga planejada',formatStudyMinutes(goal)],['Margem de referência',formatStudyMinutes(Math.max(0,calendarMinutes-goal))],['Simulados e correções diários (1h/dia)',formatStudyMinutes(STUDY.size*60)],['Simulados gerais programados',String(GENERAL.size+fullFinal)],['Reta final (20–30/01, exceto 24/01)',`${FINAL.size} dias`],['Prova objetiva e redação','31/01/2027']];
+  const fullFinal=['2027-01-27'].filter(d=>FINAL.has(d)).length;
+  const facts=[['Tópicos do edital',String(planningSubjects.reduce((a,s)=>a+s.topics,0))],['Dias de estudo ativo',String(STUDY.size)],['Capacidade de referência',formatStudyMinutes(calendarMinutes)],['Carga planejada',formatStudyMinutes(goal)],['Margem de referência',formatStudyMinutes(Math.max(0,calendarMinutes-goal))],['Simulados e correções diários (1h/dia)',formatStudyMinutes(STUDY.size*60)],['Simulados gerais programados',String(GENERAL.size+fullFinal)],['Reta final (25–30/01)',`${FINAL.size} dias`],['Prova objetiva e redação','31/01/2027']];
   $('planningCalendar').innerHTML=facts.map(([name,val])=>`<div class="plan-fact"><span>${name}</span><strong>${val}</strong></div>`).join('');
   const performance=planningSubjects.map(s=>({label:label(s),...m.per[s.id]}));if(m.per.legacy.q)performance.push({label:'Sem divisão',...m.per.legacy});performance.push({label:'TOTAL',q:m.q,c:m.c});
   $('planningPerformance').innerHTML=performance.map(s=>`<tr><td>${s.label}</td><td>${fmt(s.q)}</td><td>${fmt(s.c)}</td><td>${s.q?pct(s.c/s.q*100):'—'}</td></tr>`).join('');
